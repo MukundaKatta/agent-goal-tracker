@@ -24,7 +24,7 @@ tracker.complete("fetch")
 tracker.start("summarise")
 
 print(tracker.by_status(GoalStatus.COMPLETED))  # [Goal(id='fetch', ...)]
-print(tracker.leaves())                          # ['fetch', 'summarise']
+print([g.id for g in tracker.leaves()])          # ['fetch', 'summarise']
 ```
 
 ## API

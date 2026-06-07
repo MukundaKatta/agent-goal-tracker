@@ -343,6 +343,25 @@ def test_to_dict_empty():
     assert d == {"goals": []}
 
 
+def test_from_dict_preserves_children_order():
+    tracker = GoalTracker(clock=lambda: 0.0)
+    tracker.add("root", "r")
+    tracker.add_subgoal("root", "c1", "child 1")
+    tracker.add_subgoal("root", "c2", "child 2")
+
+    restored = GoalTracker.from_dict(tracker.to_dict())
+    assert [c.id for c in restored.children_of("root")] == ["c1", "c2"]
+
+
+def test_from_dict_uses_provided_clock():
+    restored = GoalTracker.from_dict(
+        {"goals": [{"id": "g", "description": "d"}]},
+        clock=lambda: 7.0,
+    )
+    restored.update_status("g", GoalStatus.COMPLETED)
+    assert restored.get("g").updated_at == pytest.approx(7.0)
+
+
 # ---------------------------------------------------------------------------
 # GoalTracker — clear and repr
 # ---------------------------------------------------------------------------
